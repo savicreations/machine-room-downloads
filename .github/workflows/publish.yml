@@ -1,7 +1,7 @@
 name: Publish
-# Publishing a version: push a "publish" branch with incoming/Machine-Room-<version>-Windows-VST3.zip and
-# incoming/notes.md. This makes the public release v<version> with the zip, then deletes the publish branch, so main
-# never keeps the zip files.
+# Publishing a version: push a "publish" branch with incoming/Machine-Room-<version>-Windows-VST3.zip (and
+# incoming/Machine-Room-<version>-Mac.zip once there's a Mac version) and incoming/notes.md. This makes the public release
+# v<version> with every zip in incoming/, then deletes the publish branch, so main never keeps the zip files.
 on:
   push:
     branches: [publish]
@@ -18,7 +18,7 @@ jobs:
         run: |
           Z=$(ls incoming/Machine-Room-*-Windows-VST3.zip | head -1)
           V=$(basename "$Z" | sed -E 's/^Machine-Room-(.*)-Windows-VST3\.zip$/\1/')
-          gh release create "v$V" "$Z" --target main --title "Machine Room $V" --notes-file incoming/notes.md --latest --repo "$GITHUB_REPOSITORY"
+          gh release create "v$V" incoming/Machine-Room-"$V"-*.zip --target main --title "Machine Room $V" --notes-file incoming/notes.md --latest --repo "$GITHUB_REPOSITORY"
       - name: Remove the publish branch
         if: always()
         env:
